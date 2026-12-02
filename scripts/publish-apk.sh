@@ -29,7 +29,8 @@ if "${BUILD_TOOLS}apksigner" verify --print-certs "$APK" | grep -q "CN=Android D
   exit 1
 fi
 
-BADGING="$("${BUILD_TOOLS}aapt" dump badging "$APK" | head -1)"
+# sed reads all of aapt's output (head would close the pipe early, and pipefail would then stop the script).
+BADGING="$("${BUILD_TOOLS}aapt" dump badging "$APK" | sed -n '1p')"
 VERSION_NAME="$(sed -n "s/.*versionName='\([^']*\)'.*/\1/p" <<<"$BADGING")"
 VERSION_CODE="$(sed -n "s/.*versionCode='\([0-9]*\)'.*/\1/p" <<<"$BADGING")"
 
