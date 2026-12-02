@@ -207,6 +207,25 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/groups/{group}/cover": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Upload a group cover photo (`cover`, multipart; optional `position` 0–100, the vertical focal point; group admins only; jpg, png or webp, at most 10 MB, at least 600×200). It is fitted inside 2400 px and re-encoded; clients crop it around `cover_position` */
+        post: operations["v1.groups.cover.store"];
+        /** Remove the group cover photo (group admins only) */
+        delete: operations["v1.groups.cover.destroy"];
+        options?: never;
+        head?: never;
+        /** Move the cover photo's vertical focal point (`position`, 0 = top, 100 = bottom; group admins only) */
+        patch: operations["v1.groups.cover.update"];
+        trace?: never;
+    };
     "/v1/groups/{group}/logo": {
         parameters: {
             query?: never;
@@ -1012,6 +1031,8 @@ export interface components {
             description: string | null;
             visibility: components["schemas"]["GroupVisibility"];
             logo: string | null;
+            cover: string | null;
+            cover_position: number;
             members_count: number;
             activities: {
                 id: number;
@@ -1046,6 +1067,8 @@ export interface components {
             description: string | null;
             visibility: components["schemas"]["GroupVisibility"];
             logo: string | null;
+            cover: string | null;
+            cover_position: number;
             members_count: number;
             activities: {
                 id: number;
@@ -1159,6 +1182,15 @@ export interface components {
             status: "draft" | "published";
             activity_ids?: number[] | null;
         };
+        /** StoreGroupCoverRequest */
+        StoreGroupCoverRequest: {
+            /**
+             * Format: binary
+             * @description `image` already excludes SVG; the file is re-encoded on top of this check.
+             */
+            cover: string;
+            position?: number | null;
+        };
         /** StoreGroupInvitationRequest */
         StoreGroupInvitationRequest: {
             /** Format: email */
@@ -1197,6 +1229,10 @@ export interface components {
              * @description `image` already excludes SVG; the file is re-encoded on top of this check.
              */
             avatar: string;
+        };
+        /** UpdateGroupCoverPositionRequest */
+        UpdateGroupCoverPositionRequest: {
+            position: number;
         };
         /** UpdateGroupLogoRequest */
         UpdateGroupLogoRequest: {
@@ -1778,6 +1814,100 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "v1.groups.cover.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The group slug */
+                group: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["StoreGroupCoverRequest"];
+            };
+        };
+        responses: {
+            /** @description `GroupResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["GroupResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "v1.groups.cover.destroy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The group slug */
+                group: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `GroupResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["GroupResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "v1.groups.cover.update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The group slug */
+                group: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateGroupCoverPositionRequest"];
+            };
+        };
+        responses: {
+            /** @description `GroupResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["GroupResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
         };
     };
     "v1.groups.logo.update": {

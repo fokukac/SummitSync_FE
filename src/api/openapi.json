@@ -999,6 +999,175 @@
                 }
             }
         },
+        "/v1/groups/{group}/cover": {
+            "delete": {
+                "operationId": "v1.groups.cover.destroy",
+                "summary": "Remove the group cover photo (group admins only)",
+                "tags": [
+                    "DestroyGroupCover"
+                ],
+                "parameters": [
+                    {
+                        "name": "group",
+                        "in": "path",
+                        "required": true,
+                        "description": "The group slug",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`GroupResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/GroupResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "v1.groups.cover.store",
+                "summary": "Upload a group cover photo (`cover`, multipart; optional `position` 0\u2013100, the vertical focal point; group admins only; jpg, png or webp, at most 10 MB, at least 600\u00d7200). It is fitted inside 2400 px and re-encoded; clients crop it around `cover_position`",
+                "tags": [
+                    "StoreGroupCover"
+                ],
+                "parameters": [
+                    {
+                        "name": "group",
+                        "in": "path",
+                        "required": true,
+                        "description": "The group slug",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StoreGroupCoverRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`GroupResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/GroupResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    }
+                }
+            },
+            "patch": {
+                "operationId": "v1.groups.cover.update",
+                "summary": "Move the cover photo's vertical focal point (`position`, 0 = top, 100 = bottom; group admins only)",
+                "tags": [
+                    "UpdateGroupCoverPosition"
+                ],
+                "parameters": [
+                    {
+                        "name": "group",
+                        "in": "path",
+                        "required": true,
+                        "description": "The group slug",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateGroupCoverPositionRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`GroupResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/GroupResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    }
+                }
+            }
+        },
         "/v1/groups/{group}/logo": {
             "delete": {
                 "operationId": "v1.groups.logo.destroy",
@@ -4965,6 +5134,15 @@
                             "null"
                         ]
                     },
+                    "cover": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "cover_position": {
+                        "type": "integer"
+                    },
                     "members_count": {
                         "type": "integer",
                         "minimum": 0
@@ -5059,6 +5237,8 @@
                     "description",
                     "visibility",
                     "logo",
+                    "cover",
+                    "cover_position",
                     "members_count",
                     "activities",
                     "membership",
@@ -5097,6 +5277,15 @@
                             "string",
                             "null"
                         ]
+                    },
+                    "cover": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "cover_position": {
+                        "type": "integer"
                     },
                     "members_count": {
                         "type": "integer"
@@ -5137,6 +5326,8 @@
                     "description",
                     "visibility",
                     "logo",
+                    "cover",
+                    "cover_position",
                     "members_count",
                     "activities"
                 ],
@@ -5443,6 +5634,29 @@
                 ],
                 "title": "StoreEventRequest"
             },
+            "StoreGroupCoverRequest": {
+                "type": "object",
+                "properties": {
+                    "cover": {
+                        "type": "string",
+                        "format": "binary",
+                        "contentMediaType": "application/octet-stream",
+                        "description": "`image` already excludes SVG; the file is re-encoded on top of this check."
+                    },
+                    "position": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "minimum": 0,
+                        "maximum": 100
+                    }
+                },
+                "required": [
+                    "cover"
+                ],
+                "title": "StoreGroupCoverRequest"
+            },
             "StoreGroupInvitationRequest": {
                 "type": "object",
                 "properties": {
@@ -5590,6 +5804,20 @@
                     "avatar"
                 ],
                 "title": "UpdateAvatarRequest"
+            },
+            "UpdateGroupCoverPositionRequest": {
+                "type": "object",
+                "properties": {
+                    "position": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 100
+                    }
+                },
+                "required": [
+                    "position"
+                ],
+                "title": "UpdateGroupCoverPositionRequest"
             },
             "UpdateGroupLogoRequest": {
                 "type": "object",

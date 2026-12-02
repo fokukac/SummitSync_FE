@@ -3,6 +3,8 @@ import * as ImageManipulator from 'expo-image-manipulator';
 import * as ImagePicker from 'expo-image-picker';
 import { Platform } from 'react-native';
 
+import { coverResize, isCoverTooSmall } from '@/lib/cover';
+
 /** Longest side sent to the server: plenty for an avatar or logo, and far below its size and dimension limits. */
 export const UPLOAD_MAX_SIDE = 1024;
 
@@ -27,6 +29,34 @@ export async function pickSquarePhoto(): Promise<string | undefined> {
   });
 
   return result.uri;
+}
+
+export type PickedCover = { uri: string; width: number; height: number };
+
+/**
+ * Lets the user pick a cover photo. No crop: the whole photo is kept and each screen crops it around the focal point.
+ * Large photos are shrunk to 2400 px and re-encoded as JPEG (a phone photo is often above the server's 4000 px
+ * limit). Returns `tooSmall` for photos under the server minimum, undefined if cancelled.
+ */
+export async function pickCoverPhoto(): Promise<PickedCover | 'tooSmall' | undefined> {
+  const picked = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsEditing: false, quality: 1 });
+  const asset = picked.canceled ? undefined : picked.assets[0];
+
+  if (!asset) {
+    return undefined;
+  }
+
+  if (isCoverTooSmall(asset.width, asset.height)) {
+    return 'tooSmall';
+  }
+
+  const resize = coverResize(asset.width, asset.height);
+  const result = await ImageManipulator.manipulateAsync(asset.uri, resize ? [{ resize }] : [], {
+    compress: 0.85,
+    format: ImageManipulator.SaveFormat.JPEG,
+  });
+
+  return { uri: result.uri, width: result.width, height: result.height };
 }
 
 /**

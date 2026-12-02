@@ -6,6 +6,7 @@ import { api, unwrap } from '@/api/client';
 import { ErrorText, Screen } from '@/components/form';
 import { ThemedText } from '@/components/themed-text';
 import { PhotoEditor } from '@/components/photo-editor';
+import { CoverEditor } from '@/features/cover-editor';
 import { QueryState } from '@/components/query-state';
 import { GroupForm } from '@/features/forms/group-form';
 import { useI18n } from '@/i18n';
@@ -26,6 +27,7 @@ export default function EditGroupScreen() {
   const refresh = (updated: unknown) => {
     queryClient.setQueryData(['group', slug], updated);
     void queryClient.invalidateQueries({ queryKey: ['me', 'groups'] });
+    void queryClient.invalidateQueries({ queryKey: ['groups'] });
   };
 
   return (
@@ -34,6 +36,7 @@ export default function EditGroupScreen() {
       <QueryState query={group}>
         {data ? (
           <>
+            <CoverEditor slug={slug} cover={data.cover} coverPosition={data.cover_position} onChanged={refresh} />
             <LogoSection slug={slug} name={data.name} logo={data.logo} onChanged={refresh} />
             <GroupForm
               initial={{

@@ -68,6 +68,27 @@ export default {
     'groups.logo.remove': 'Logó törlése',
     'groups.logo.hint':
         'JPG, PNG vagy WebP, legfeljebb 5 MB. Az arányai megmaradnak.',
+    'groups.cover.title': 'Borítókép',
+    'groups.cover.description':
+        'A csoport oldalának tetején és a csoportkártyákon jelenik meg.',
+    'groups.cover.add': 'Borítókép hozzáadása',
+    'groups.cover.change': 'Borítókép cseréje',
+    'groups.cover.choose': 'Fotó kiválasztása',
+    'groups.cover.replace': 'Másik fotó',
+    'groups.cover.remove': 'Borítókép törlése',
+    'groups.cover.save': 'Borítókép mentése',
+    'groups.cover.position': 'Függőleges pozíció',
+    'groups.cover.top': 'Fent',
+    'groups.cover.bottom': 'Lent',
+    'groups.cover.dragHint': 'Húzd az igazításhoz',
+    'groups.cover.previewPage': 'Csoportoldal',
+    'groups.cover.previewCard': 'Csoportkártya',
+    'groups.cover.previewPhone': 'Telefon',
+    'groups.cover.hint':
+        'JPG, PNG vagy WebP, legalább 600 × 200 px. A nagy fotókat átméretezzük; a pozíció minden méretre érvényes.',
+    'groups.cover.tooSmall':
+        'Ez a fotó túl kicsi. Legalább 600 × 200 px-es képet válassz.',
+    'groups.cover.unreadable': 'Ezt a fájlt nem sikerült képként beolvasni.',
     'groups.pastEvents': 'Korábbi események',
     'groups.noPastEvents': 'Még nincs korábbi esemény.',
     'groups.loadMore': 'Továbbiak betöltése',

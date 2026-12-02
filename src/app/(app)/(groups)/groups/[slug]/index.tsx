@@ -9,17 +9,19 @@ import { Page } from '@/components/page';
 import { ThemedText } from '@/components/themed-text';
 import { Avatar } from '@/components/avatar';
 import { Card } from '@/components/card';
+import { GroupCover } from '@/components/group-cover';
 import { QueryState } from '@/components/query-state';
 import { Segmented } from '@/components/segmented';
 import { ActivityTags } from '@/features/activity-tags';
 import { GroupMembershipActions } from '@/features/membership-actions';
 import { useI18n } from '@/i18n';
 import { EventRow } from '@/features/event-row';
-import { useTheme } from '@/hooks/use-theme';
+import { useShape, useTheme } from '@/hooks/use-theme';
 
 export default function GroupScreen() {
   const { t } = useI18n();
   const theme = useTheme();
+  const shape = useShape();
   const { slug } = useLocalSearchParams<{ slug: string }>();
   const [tab, setTab] = useState<'events' | 'members'>('events');
 
@@ -50,8 +52,23 @@ export default function GroupScreen() {
       <QueryState query={group}>
         {data ? (
           <>
-            <View style={{ flexDirection: 'row', gap: 16, alignItems: 'center' }}>
-              <Avatar name={data.name} uri={data.logo} size={80} />
+            <View>
+              <GroupCover uri={data.cover} position={data.cover_position} aspectRatio={2} radius={shape.radius} />
+              {/* The logo sits on the cover's bottom edge, ringed in the page colour, as on the website. */}
+              <View
+                style={{
+                  position: 'absolute',
+                  left: 12,
+                  bottom: -36,
+                  padding: 4,
+                  borderRadius: shape.avatar === 'round' ? 48 : Math.min(shape.radius, 22) + 4,
+                  backgroundColor: theme.background,
+                }}
+              >
+                <Avatar name={data.name} uri={data.logo} size={80} />
+              </View>
+            </View>
+            <View style={{ flexDirection: 'row', gap: 16, alignItems: 'flex-start', paddingLeft: 108, minHeight: 44 }}>
               <View style={{ flex: 1 }}>
                 <ThemedText type="subtitle" style={{ fontSize: 26, lineHeight: 32 }}>
                   {data.name}

@@ -69,6 +69,27 @@ export default {
     'groups.logo.remove': 'Remove logo',
     'groups.logo.hint':
         'JPG, PNG or WebP, up to 5 MB. It keeps its proportions.',
+    'groups.cover.title': 'Cover photo',
+    'groups.cover.description':
+        'Shown across the top of the group page and on group cards.',
+    'groups.cover.add': 'Add a cover photo',
+    'groups.cover.change': 'Change cover',
+    'groups.cover.choose': 'Choose a photo',
+    'groups.cover.replace': 'Replace photo',
+    'groups.cover.remove': 'Remove cover',
+    'groups.cover.save': 'Save cover',
+    'groups.cover.position': 'Vertical position',
+    'groups.cover.top': 'Top',
+    'groups.cover.bottom': 'Bottom',
+    'groups.cover.dragHint': 'Drag to reposition',
+    'groups.cover.previewPage': 'Group page',
+    'groups.cover.previewCard': 'Group card',
+    'groups.cover.previewPhone': 'Phone',
+    'groups.cover.hint':
+        'JPG, PNG or WebP, at least 600 × 200 px. Large photos are resized; the position applies to every size.',
+    'groups.cover.tooSmall':
+        'This photo is too small. Use one at least 600 × 200 px.',
+    'groups.cover.unreadable': 'This file could not be read as an image.',
     'groups.pastEvents': 'Past events',
     'groups.noPastEvents': 'No past events yet.',
     'groups.loadMore': 'Load more',
