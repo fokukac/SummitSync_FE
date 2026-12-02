@@ -73,6 +73,27 @@ export default {
     'groups.logo.remove': 'Elimină logoul',
     'groups.logo.hint':
         'JPG, PNG sau WebP, cel mult 5 MB. Își păstrează proporțiile.',
+    'groups.cover.title': 'Fotografie de copertă',
+    'groups.cover.description':
+        'Apare în partea de sus a paginii grupului și pe cardurile grupurilor.',
+    'groups.cover.add': 'Adaugă o fotografie de copertă',
+    'groups.cover.change': 'Schimbă coperta',
+    'groups.cover.choose': 'Alege o fotografie',
+    'groups.cover.replace': 'Înlocuiește fotografia',
+    'groups.cover.remove': 'Elimină coperta',
+    'groups.cover.save': 'Salvează coperta',
+    'groups.cover.position': 'Poziție verticală',
+    'groups.cover.top': 'Sus',
+    'groups.cover.bottom': 'Jos',
+    'groups.cover.dragHint': 'Trage pentru a repoziționa',
+    'groups.cover.previewPage': 'Pagina grupului',
+    'groups.cover.previewCard': 'Cardul grupului',
+    'groups.cover.previewPhone': 'Telefon',
+    'groups.cover.hint':
+        'JPG, PNG sau WebP, cel puțin 600 × 200 px. Fotografiile mari sunt redimensionate; poziția se aplică la toate dimensiunile.',
+    'groups.cover.tooSmall':
+        'Fotografia este prea mică. Folosește una de cel puțin 600 × 200 px.',
+    'groups.cover.unreadable': 'Fișierul nu a putut fi citit ca imagine.',
     'groups.pastEvents': 'Evenimente trecute',
     'groups.noPastEvents': 'Încă nu există evenimente trecute.',
     'groups.loadMore': 'Încarcă mai multe',
