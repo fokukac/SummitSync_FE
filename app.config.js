@@ -38,6 +38,9 @@ module.exports = ({ config }) => ({
   ...config,
   android: {
     ...config.android,
+    // Every build gets a higher version code (scripts/build-apk.sh passes the commit count), so a newer APK is
+    // recognisable as newer and installs as an update.
+    ...(process.env.APP_VERSION_CODE ? { versionCode: Number(process.env.APP_VERSION_CODE) } : {}),
     intentFilters: [...(config.android?.intentFilters ?? []), ...appLinkFilters()],
   },
   plugins: [
