@@ -8,8 +8,10 @@
 # The phone must reach the backend, so the app is built against this machine's address on the local network
 # (autodetected, or pass it: scripts/build-apk.sh 192.168.1.20). Phone and computer need to be on the same Wi-Fi,
 # and the backend (Sail) running. The build allows plain http to that address; a real release build does not.
-# The APK is signed with the debug key: fine for testing, not for the Play Store. Needs JDK 17 and the Android SDK
-# (ANDROID_HOME). Output: dist/summitsync-test.apk
+# The APK is signed with the app's release key when it exists (made once by scripts/android-release-key.sh, kept in
+# ~/.config/summitsync), otherwise with the debug key, which is fine only for your own phone. Switching between the
+# two needs an uninstall on the phone first. Needs JDK 17 and the Android SDK (ANDROID_HOME).
+# Output: dist/summitsync-test.apk
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -51,7 +53,18 @@ else
   export EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID="${EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID:-$(sed -n 's/^GOOGLE_CLIENT_ID=//p' "$BACKEND_DIR/.env" | tr -d '"')}"
 fi
 
-echo "Backend: $EXPO_PUBLIC_API_URL   Realtime: $HOST:$EXPO_PUBLIC_REVERB_PORT   ABIs: $ABIS"
+KEY_DIR="${SUMMITSYNC_KEY_DIR:-$HOME/.config/summitsync}"
+
+if [ -f "$KEY_DIR/android-release.jks" ] && [ -f "$KEY_DIR/android-release.password" ]; then
+  # Read by Gradle at build time (plugins/with-release-signing.js); the password itself is never printed or copied.
+  export SUMMITSYNC_KEYSTORE="$KEY_DIR/android-release.jks"
+  export SUMMITSYNC_KEYSTORE_PASSWORD_FILE="$KEY_DIR/android-release.password"
+  SIGNING="release key"
+else
+  SIGNING="DEBUG key (run scripts/android-release-key.sh to create the release key)"
+fi
+
+echo "Backend: $EXPO_PUBLIC_API_URL   Realtime: $HOST:$EXPO_PUBLIC_REVERB_PORT   ABIs: $ABIS   Signing: $SIGNING"
 
 # The native project is generated from app.json / app.config.js (it is git-ignored), so rebuild it fresh each time.
 npx expo prebuild --platform android --clean --no-install
