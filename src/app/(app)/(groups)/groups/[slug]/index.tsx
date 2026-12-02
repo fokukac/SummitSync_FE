@@ -18,12 +18,17 @@ import { useI18n } from '@/i18n';
 import { EventRow } from '@/features/event-row';
 import { useShape, useTheme } from '@/hooks/use-theme';
 
+/** Past events per "load more" step, and the server's largest page (IndexGroupEventsController::MAX_PAST). */
+const PAST_PAGE_SIZE = 12;
+const PAST_MAX = 120;
+
 export default function GroupScreen() {
   const { t } = useI18n();
   const theme = useTheme();
   const shape = useShape();
   const { slug } = useLocalSearchParams<{ slug: string }>();
-  const [tab, setTab] = useState<'events' | 'members'>('events');
+  const [tab, setTab] = useState<'events' | 'past' | 'members'>('events');
+  const [pastLimit, setPastLimit] = useState(PAST_PAGE_SIZE);
 
   const group = useQuery({
     queryKey: ['group', slug],
@@ -36,15 +41,27 @@ export default function GroupScreen() {
     enabled: canSeeInside,
     queryFn: async () => (await unwrap(api.GET('/v1/groups/{group}/events', { params: { path: { group: slug }, query: { scope: 'upcoming' } } }))).data,
   });
+  // The archive loads when its tab is first opened; "load more" asks again with a larger limit, as on the website.
+  const past = useQuery({
+    queryKey: ['group', slug, 'events', 'past', pastLimit],
+    enabled: canSeeInside && tab === 'past',
+    placeholderData: (previous) => previous,
+    queryFn: async () => unwrap(api.GET('/v1/groups/{group}/events', { params: { path: { group: slug }, query: { scope: 'past', limit: pastLimit } } })),
+  });
   const members = useQuery({
     queryKey: ['group', slug, 'members'],
     enabled: canSeeInside && tab === 'members',
     queryFn: async () => (await unwrap(api.GET('/v1/groups/{group}/members', { params: { path: { group: slug } } }))).data,
   });
 
-  const refreshing = group.isRefetching || events.isRefetching || members.isRefetching;
+  const refreshing = group.isRefetching || events.isRefetching || members.isRefetching || (past.isRefetching && !past.isPlaceholderData);
   const refresh = () =>
-    void Promise.all([group.refetch(), canSeeInside ? events.refetch() : null, tab === 'members' && canSeeInside ? members.refetch() : null]);
+    void Promise.all([
+      group.refetch(),
+      canSeeInside ? events.refetch() : null,
+      tab === 'past' && canSeeInside ? past.refetch() : null,
+      tab === 'members' && canSeeInside ? members.refetch() : null,
+    ]);
   const data = group.data;
 
   return (
@@ -108,6 +125,7 @@ export default function GroupScreen() {
                   onChange={setTab}
                   options={[
                     { value: 'events', label: t('groups.upcomingEvents') },
+                    { value: 'past', label: t('groups.pastEvents') },
                     { value: 'members', label: t('groups.members') },
                   ]}
                 />
@@ -127,6 +145,22 @@ export default function GroupScreen() {
                       {events.data?.map((event) => (
                         <EventRow key={event.id} event={event} />
                       ))}
+                    </View>
+                  </QueryState>
+                ) : tab === 'past' ? (
+                  <QueryState query={past} empty={past.data?.data.length === 0} emptyText={t('groups.noPastEvents')} emptyIcon="calendar">
+                    <View>
+                      {past.data?.data.map((event) => (
+                        <EventRow key={event.id} event={event} />
+                      ))}
+                      {past.data?.has_more ? (
+                        <Button
+                          variant="plain"
+                          title={t('groups.loadMore')}
+                          loading={past.isFetching}
+                          onPress={() => setPastLimit((limit) => Math.min(limit + PAST_PAGE_SIZE, PAST_MAX))}
+                        />
+                      ) : null}
                     </View>
                   </QueryState>
                 ) : (

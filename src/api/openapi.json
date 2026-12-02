@@ -1474,6 +1474,60 @@
                 }
             }
         },
+        "/v1/events/{event}/calendar": {
+            "get": {
+                "operationId": "v1.events.calendar",
+                "summary": "The event as an iCalendar file (`text/calendar`) for \"Add to calendar\": title, start and end (UTC; two hours\nwhen the event has no end), meeting point, description and a link to the event. Anyone who may see the event\noverview may download it",
+                "tags": [
+                    "DownloadEventCalendar"
+                ],
+                "parameters": [
+                    {
+                        "name": "event",
+                        "in": "path",
+                        "required": true,
+                        "description": "The event ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "text/calendar; charset=utf-8": {
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "Content-Disposition": {
+                                "schema": {
+                                    "type": "string"
+                                }
+                            },
+                            "Cache-Control": {
+                                "schema": {
+                                    "type": "string",
+                                    "const": "private, no-store"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/v1/auth/google": {
             "post": {
                 "operationId": "v1.auth.google",

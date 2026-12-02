@@ -1,7 +1,16 @@
 import { type Mutation, useInfiniteQuery, useMutation, useMutationState, useQueryClient } from '@tanstack/react-query';
 import { randomUUID } from 'expo-crypto';
 import { useRef, useState } from 'react';
-import { type NativeScrollEvent, type NativeSyntheticEvent, Pressable, ScrollView, type ScrollViewInstance, useWindowDimensions, View } from 'react-native';
+import {
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
+  Pressable,
+  ScrollView,
+  type ScrollViewInstance,
+  StyleSheet,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 
 import { api, ApiError, unwrap } from '@/api/client';
 import { useAuth } from '@/auth/auth-context';
@@ -29,7 +38,8 @@ import { useLiveChat } from '@/features/event/use-live-chat';
 import { useBreakpoint } from '@/hooks/use-breakpoint';
 import { useTheme } from '@/hooks/use-theme';
 import { useI18n } from '@/i18n';
-import { formatShortDateTime } from '@/lib/format';
+import { dayKind, startsNewDay } from '@/lib/chat-days';
+import { formatLongDate, formatTime } from '@/lib/format';
 
 const MAX_LENGTH = 2000;
 const PEOPLE_WIDTH = 240;
@@ -47,6 +57,11 @@ export function ChatTab({ eventId, canPost, canModerate }: { eventId: number; ca
   const wide = useBreakpoint() !== 'compact';
   const { height: windowHeight } = useWindowDimensions();
   const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const dayLabel = (iso: string) => {
+    const kind = dayKind(iso);
+
+    return kind === 'date' ? formatLongDate(iso, timezone, intlLocale) : t(kind === 'today' ? 'chat.today' : 'chat.yesterday');
+  };
   const queryKey = messagesKey(eventId);
 
   const [draft, setDraft] = useState('');
@@ -209,21 +224,32 @@ export function ChatTab({ eventId, canPost, canModerate }: { eventId: number; ca
             {t('chat.filter.none')}
           </ThemedText>
         ) : null}
-        {shown.map((message, index) => (
-          <View key={message.id} onLayout={(event) => (rows.current[message.id] = { y: event.nativeEvent.layout.y, height: event.nativeEvent.layout.height })}>
-            <ChatMessage
-              name={message.user.name}
-              avatar={message.user.avatar}
-              time={formatShortDateTime(message.created_at, timezone, intlLocale)}
-              body={message.body}
-              header={startsBlock(message, shown[index - 1])}
-              own={message.user.id === user?.id}
-              highlighted={highlightId === message.id}
-              big={isEmojiOnly(message.body)}
-              actions={<MessageActions eventId={eventId} message={message} own={message.user.id === user?.id} canModerate={canModerate} />}
-            />
-          </View>
-        ))}
+        {shown.map((message, index) => {
+          const newDay = startsNewDay(message.created_at, shown[index - 1]?.created_at);
+
+          return (
+            <View
+              key={message.id}
+              onLayout={(event) => (rows.current[message.id] = { y: event.nativeEvent.layout.y, height: event.nativeEvent.layout.height })}
+            >
+              {newDay ? <DaySeparator label={dayLabel(message.created_at)} /> : null}
+              <ChatMessage
+                name={message.user.name}
+                avatar={message.user.avatar}
+                time={formatTime(message.created_at, timezone, intlLocale)}
+                body={message.body}
+                header={newDay || startsBlock(message, shown[index - 1])}
+                own={message.user.id === user?.id}
+                highlighted={highlightId === message.id}
+                big={isEmojiOnly(message.body)}
+                actions={<MessageActions eventId={eventId} message={message} own={message.user.id === user?.id} canModerate={canModerate} />}
+              />
+            </View>
+          );
+        })}
+        {pendingShown.length > 0 && (shown.length === 0 || dayKind(shown[shown.length - 1].created_at) !== 'today') ? (
+          <DaySeparator label={t('chat.today')} />
+        ) : null}
         {pendingShown.map((item, index) => (
           <ChatMessage
             key={item.clientId}
@@ -316,6 +342,21 @@ export function ChatTab({ eventId, canPost, canModerate }: { eventId: number; ca
         <Icon name={peopleOpen ? 'up' : 'down'} size={20} color={theme.textSecondary} />
       </Pressable>
       {peopleOpen ? peoplePanel : null}
+    </View>
+  );
+}
+
+/** "Today", "Yesterday" or the date, centred between hairlines, above the first message of each day. */
+function DaySeparator({ label }: { label: string }) {
+  const theme = useTheme();
+
+  return (
+    <View accessibilityRole="header" style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginVertical: 10 }}>
+      <View style={{ flex: 1, height: StyleSheet.hairlineWidth, backgroundColor: theme.border }} />
+      <ThemedText type="small" themeColor="textSecondary" style={{ fontWeight: '600' }}>
+        {label}
+      </ThemedText>
+      <View style={{ flex: 1, height: StyleSheet.hairlineWidth, backgroundColor: theme.border }} />
     </View>
   );
 }
