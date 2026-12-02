@@ -3,6 +3,8 @@ export default {
     'events.create.description':
         'Eveniment nou în {group}. Veți deveni administratorul acestuia.',
     'events.edit': 'Editează evenimentul',
+    'events.addToCalendar': 'Adaugă în calendar',
+    'events.addToCalendarFailed': 'Calendarul nu a putut fi deschis.',
     'events.edit.head': 'Editează {title}',
     'events.join': 'Alătură-te evenimentului',
     'events.leave': 'Părăsește evenimentul',
@@ -166,8 +168,12 @@ export default {
     'chat.nextFrom': 'Mesajul următor de la {name}',
     'chat.filter.toggle': 'Arată doar mesajele lui {name}',
     'chat.filter.clear': 'Arată pe toți',
-    'chat.filter.count': { one: 'Se afișează {count} persoană', other: 'Se afișează {count} persoane' },
-    'chat.filter.none': 'Nu există mesaje încărcate de la persoanele selectate.',
+    'chat.filter.count': {
+        one: 'Se afișează {count} persoană',
+        other: 'Se afișează {count} persoane',
+    },
+    'chat.filter.none':
+        'Nu există mesaje încărcate de la persoanele selectate.',
     'chat.actions': 'Acțiuni pentru mesaj',
     'chat.report': 'Raportează mesajul',
     'chat.report.title': 'Raportează acest mesaj',

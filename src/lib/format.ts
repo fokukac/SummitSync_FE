@@ -16,6 +16,24 @@ export function formatShortDateTime(iso: string, timezone: string, intlLocale: s
   }
 }
 
+/** Just the time of day, for chat messages listed under a day separator. */
+export function formatTime(iso: string, timezone: string, intlLocale: string): string {
+  try {
+    return new Intl.DateTimeFormat(intlLocale, { timeStyle: 'short', timeZone: timezone }).format(new Date(iso));
+  } catch {
+    return new Intl.DateTimeFormat(intlLocale, { timeStyle: 'short' }).format(new Date(iso));
+  }
+}
+
+/** A day written out ("2 December 2026"), for chat day separators older than yesterday. */
+export function formatLongDate(iso: string, timezone: string, intlLocale: string): string {
+  try {
+    return new Intl.DateTimeFormat(intlLocale, { dateStyle: 'long', timeZone: timezone }).format(new Date(iso));
+  } catch {
+    return new Intl.DateTimeFormat(intlLocale, { dateStyle: 'long' }).format(new Date(iso));
+  }
+}
+
 export function initials(name: string): string {
   return name
     .split(/\s+/)

@@ -3,6 +3,8 @@ export default {
     'events.create.description':
         'Új esemény a(z) {group} csoportban. Ön lesz az adminisztrátora.',
     'events.edit': 'Esemény szerkesztése',
+    'events.addToCalendar': 'Hozzáadás a naptárhoz',
+    'events.addToCalendarFailed': 'Nem sikerült megnyitni a naptárat.',
     'events.edit.head': '{title} szerkesztése',
     'events.join': 'Csatlakozás az eseményhez',
     'events.leave': 'Kilépés az eseményből',
@@ -160,7 +162,10 @@ export default {
     'chat.nextFrom': '{name} következő üzenete',
     'chat.filter.toggle': 'Csak {name} üzeneteinek mutatása',
     'chat.filter.clear': 'Mindenki megjelenítése',
-    'chat.filter.count': { one: '{count} személy üzenetei láthatók', other: '{count} személy üzenetei láthatók' },
+    'chat.filter.count': {
+        one: '{count} személy üzenetei láthatók',
+        other: '{count} személy üzenetei láthatók',
+    },
     'chat.filter.none': 'A kiválasztottaktól nincs betöltött üzenet.',
     'chat.actions': 'Üzenet műveletei',
     'chat.report': 'Üzenet jelentése',

@@ -5,6 +5,8 @@ export default {
     'events.create.description':
         'New event in {group}. You will become its admin.',
     'events.edit': 'Edit event',
+    'events.addToCalendar': 'Add to calendar',
+    'events.addToCalendarFailed': 'Could not open the calendar.',
     'events.edit.head': 'Edit {title}',
     'events.join': 'Join event',
     'events.leave': 'Leave event',
@@ -155,7 +157,10 @@ export default {
     'chat.nextFrom': 'Next message from {name}',
     'chat.filter.toggle': 'Show only messages from {name}',
     'chat.filter.clear': 'Show everyone',
-    'chat.filter.count': { one: 'Showing {count} person', other: 'Showing {count} people' },
+    'chat.filter.count': {
+        one: 'Showing {count} person',
+        other: 'Showing {count} people',
+    },
     'chat.filter.none': 'No loaded messages from the selected people.',
     'chat.actions': 'Message actions',
     'chat.report': 'Report message',
