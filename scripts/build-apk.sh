@@ -53,6 +53,9 @@ else
   export EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID="${EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID:-$(sed -n 's/^GOOGLE_CLIENT_ID=//p' "$BACKEND_DIR/.env" | tr -d '"')}"
 fi
 
+# Android version code: the commit count only grows, so each build is newer than the last (override to rebuild one).
+export APP_VERSION_CODE="${APP_VERSION_CODE:-$(git rev-list --count HEAD)}"
+
 KEY_DIR="${SUMMITSYNC_KEY_DIR:-$HOME/.config/summitsync}"
 
 if [ -f "$KEY_DIR/android-release.jks" ] && [ -f "$KEY_DIR/android-release.password" ]; then
@@ -64,7 +67,7 @@ else
   SIGNING="DEBUG key (run scripts/android-release-key.sh to create the release key)"
 fi
 
-echo "Backend: $EXPO_PUBLIC_API_URL   Realtime: $HOST:$EXPO_PUBLIC_REVERB_PORT   ABIs: $ABIS   Signing: $SIGNING"
+echo "Backend: $EXPO_PUBLIC_API_URL   Realtime: $HOST:$EXPO_PUBLIC_REVERB_PORT   ABIs: $ABIS   Signing: $SIGNING   Version code: $APP_VERSION_CODE"
 
 # The native project is generated from app.json / app.config.js (it is git-ignored), so rebuild it fresh each time.
 npx expo prebuild --platform android --clean --no-install
